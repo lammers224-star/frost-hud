@@ -1,0 +1,3 @@
+{"schemaVersion":1,"id":"frosthud","version":"1.0.0","name":"Frost HUD","environment":"client",
+"entrypoints":{"client":["frost.FrostHud"]},
+"depends":{"minecraft":"~26.3","fabricloader":">=0.20.1","fabric-api":"*","java":">=25"}}
