@@ -73,17 +73,6 @@ public class FrostHud implements ClientModInitializer {
         int w = g.guiWidth(), h = g.guiHeight();
         long now = System.currentTimeMillis();
 
-        // Eckiger Rahmen um das Crosshair, wenn ein Gegner in Reichweite ist
-        if (mc.hitResult instanceof EntityHitResult r && r.getEntity() instanceof LivingEntity e && e.isAlive()) {
-            int cx = w / 2, cy = h / 2;
-            for (int sx = -1; sx <= 1; sx += 2)
-                for (int sy = -1; sy <= 1; sy += 2) {
-                    int x = cx + sx * 8, y = cy + sy * 8;
-                    g.fill(Math.min(x, x - sx * 4), y, Math.max(x, x - sx * 4) + 1, y + 1, 0xFF55DDFF);
-                    g.fill(x, Math.min(y, y - sy * 4), x + 1, Math.max(y, y - sy * 4) + 1, 0xFF55DDFF);
-                }
-        }
-
         // Mace-Combo oben rechts mit Pop-Animation
         if (combo > 0) {
             String s = (combo < 3 ? "Mace Hit " : "Mace Combo ") + combo + "x";
@@ -91,13 +80,13 @@ public class FrostHud implements ClientModInitializer {
             g.pose().pushMatrix();
             g.pose().translate(w - 8, 60);
             g.pose().scale(scale, scale);
-            g.text(mc.font, s, -mc.font.width(s), 0, combo < 3 ? 0xFF55DDFF : 0xFFFFAA00);
+            label(g, s, -mc.font.width(s), 0, combo < 3 ? 0xFF55DDFF : 0xFFFFAA00);
             g.pose().popMatrix();
         }
         String rec = "Rekord: " + record;
-        g.text(mc.font, rec, w - 8 - mc.font.width(rec), 80, 0xFFAAAAAA);
+        label(g, rec, w - 8 - mc.font.width(rec), 80, 0xFFC79BFF);
 
-        if (now - killAt < 1500) g.text(mc.font, "KILL", 10, 10, 0xFFFF3333);
+        if (now - killAt < 1500) label(g, "KILL", 10, 10, 0xFFFF3333);
 
         // Haltbarkeit rechts neben der Hotbar
         int y = h - 10;
@@ -109,8 +98,8 @@ public class FrostHud implements ClientModInitializer {
             if (!st.isDamageableItem()) continue;
             int pct = 100 * (st.getMaxDamage() - st.getDamageValue()) / st.getMaxDamage();
             String s = names[i] + " " + pct + "%" + (pct <= 15 ? " !" : "");
-            g.text(mc.font, s, w / 2 + 98, y, pct <= 15 ? 0xFFFF3333 : 0xFFFFFFFF);
-            y -= 10;
+            label(g, s, w / 2 + 98, y, pct <= 15 ? 0xFFFF3333 : pct <= 50 ? 0xFFFFD54A : 0xFF5CFF8A);
+            y -= 12;
         }
 
         // Zaehler, Effekte und Schild-Sperre links
@@ -122,14 +111,22 @@ public class FrostHud implements ClientModInitializer {
         for (MobEffectInstance ef : p.getActiveEffects()) {
             String time = ef.isInfiniteDuration() ? "--"
                     : ef.getDuration() / 1200 + ":" + String.format("%02d", ef.getDuration() / 20 % 60);
-            g.text(mc.font, Component.translatable(ef.getDescriptionId()).getString() + " " + time, 6, ly, 0xFFCCEEFF);
-            ly += 10;
+            label(g, Component.translatable(ef.getDescriptionId()).getString() + " " + time, 6, ly, 0xFFFF8AD8);
+            ly += 12;
         }
         float cd = p.getCooldowns().getCooldownPercent(new ItemStack(Items.SHIELD), 0f);
         if (cd > 0) {
-            g.text(mc.font, "Schild gesperrt", w / 2 - 40, h / 2 + 24, 0xFFFF5555);
+            label(g, "Schild gesperrt", w / 2 - 40, h / 2 + 24, 0xFFFF5555);
             g.fill(w / 2 - 25, h / 2 + 35, w / 2 - 25 + (int) (50 * cd), h / 2 + 37, 0xFFFF5555);
         }
+    }
+
+    // Farbiger Text auf dunklem Feld mit Farbstreifen
+    private void label(GuiGraphicsExtractor g, String s, int x, int y, int color) {
+        int width = Minecraft.getInstance().font.width(s);
+        g.fill(x - 4, y - 2, x + width + 3, y + 10, 0xA00A1430);
+        g.fill(x - 4, y - 2, x - 2, y + 10, color);
+        g.text(Minecraft.getInstance().font, s, x, y, color);
     }
 
     private int count(GuiGraphicsExtractor g, LocalPlayer p, Item item, String name, int y) {
@@ -139,7 +136,7 @@ public class FrostHud implements ClientModInitializer {
             if (st.is(item)) n += st.getCount();
         }
         if (n == 0) return y;
-        g.text(Minecraft.getInstance().font, name + ": " + n, 6, y, 0xFFFFFFFF);
-        return y + 10;
+        label(g, name + ": " + n, 6, y, 0xFF55DDFF);
+        return y + 12;
     }
 }
